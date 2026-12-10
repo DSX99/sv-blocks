@@ -1,0 +1,7 @@
+.vscode
+.obsidian
+.nix-python
+**/verify/**/
+*__pycache__
+**/.Xil
+specs

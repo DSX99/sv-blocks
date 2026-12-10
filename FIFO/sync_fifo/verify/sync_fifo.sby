@@ -1,0 +1,35 @@
+[tasks]
+scoreboard
+anyconst
+cover
+
+[options]
+scoreboard: mode bmc
+scoreboard: depth 15
+
+anyconst: mode prove
+anyconst: depth 15
+
+cover: mode cover
+cover: depth 30
+
+[engines]
+scoreboard: btor btormc
+scoreboard: abc bmc3
+anyconst: abc pdr
+cover: btor btormc
+
+[script]
+read -formal sync_fifo.sv
+scoreboard: read -formal -DSCOREBOARD sync_fifo_formal.sv
+anyconst: read -formal -DANYCONST sync_fifo_formal.sv
+cover: read -formal sync_fifo_formal.sv
+
+
+chparam -set W 8 -set DEPTH 4 -set TYPE "CIRCULAR" sync_fifo_formal_top
+hierarchy -top sync_fifo_formal_top
+prep -top sync_fifo_formal_top
+
+[files]
+src/sync_fifo.sv
+verify/sync_fifo_formal.sv
