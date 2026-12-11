@@ -26,7 +26,7 @@ anyconst: read -formal -DANYCONST sync_fifo_formal.sv
 cover: read -formal sync_fifo_formal.sv
 
 
-chparam -set W 8 -set DEPTH 4 -set TYPE "CIRCULAR" sync_fifo_formal_top
+chparam -set W 8 -set DEPTH 4 -set TYPE "LINEAR-SHIFT" sync_fifo_formal_top
 hierarchy -top sync_fifo_formal_top
 prep -top sync_fifo_formal_top
 

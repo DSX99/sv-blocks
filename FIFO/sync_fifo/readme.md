@@ -13,16 +13,54 @@ accepts "CIRCULAR" and "LINEAR-SHIFT", former being standard start_/end_pointer 
 
 ### Characteristics
 
-For 32bit data width and 1024 FIFO depth
+For 32bit data width and 1024 FIFO depth CIRCULAR
 
-Slice LUTs*             |    31
-Slice Registers         |    23
+Slice LUTs*             |     31
+Slice Registers         |     23
 Unique Control Sets     |     3
 RAMB36E1 only           |     1
 
 at 100MHz (10ns) synthesized in out_of_context without pnr
 WNS(ns)                 | 5.474
 
+
+For 32bit data width and 1024 FIFO depth LINEAR-SHIFT
+
+Slice LUTs*             |     29587
+Slice Registers         |     32850
+Unique Control Sets     |     1025
+RAMB36E1 only           |     0
+
+at 100MHz (10ns) synthesized in out_of_context without pnr
+WNS(ns)                 | 4.898
+
+
+For 32bit data width and 8 FIFO depth CIRCULAR
+
+Slice LUTs*             |     36
+  LUT as Logic              |   12
+  LUT as Memory             |   24
+Slice Registers         |     41
+Unique Control Sets     |     5
+RAMB36E1 only           |     0
+
+at 100MHz (10ns) synthesized in out_of_context without pnr
+WNS(ns)                 | 6.548
+
+
+For 32bit data width and 8 FIFO depth LINEAR-SHIFT
+
+Slice LUTs*             |     167
+Slice Registers         |     260
+Unique Control Sets     |     9
+RAMB36E1 only           |     0
+
+at 100MHz (10ns) synthesized in out_of_context without pnr
+WNS(ns)                 | 7.347
+
+
 ### Notes
 
 I wanted to test different architectures, circular and linear-shift. I hope the latter will require less LUTs than former due to only one MUX. It should work only for small sizes, as for bigger sizes inferred BRAM will cover all needs. Also linear-shift should take more dynamic power, but this requires power consumption estimation which is not currently done. Later here the section with comparison of two archs will appear.
+
+Turns out in LUTs when they transform to LUTRAM they still more effetive than direct registers. Possibly the no reset of memory will allow to also infer LUTRAM in LINEAR-SHIFT, which will allow it to win few more LUTs. 

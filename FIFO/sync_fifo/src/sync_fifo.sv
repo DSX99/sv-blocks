@@ -35,10 +35,8 @@ module sync_fifo #(
 generate
 
 /* verilator lint_off WIDTHEXPAND */
-  if(TYPE == "LINEAR-SHIFT") begin : gen_linear_shift // generation of linear-shift FIFO
+  if(TYPE == "LINEAR-SHIFT") begin : gen_linear_shift
 /* verilator lint_on WIDTHEXPAND */
-
-    //TODO: fix
 
     logic [W-1:0] memory [DEPTH];
 
@@ -48,7 +46,7 @@ generate
     assign s_axis_tready = ~full;
     assign m_axis_tvalid = ~empty;
 
-    assign full = level == DEPTH;
+    assign full = level == (LOG_D+1)'(DEPTH);
     assign empty = level == 0;
 
     always_comb begin
@@ -57,19 +55,19 @@ generate
 
     always_ff @(posedge clk or negedge rst_n) begin
       if(!rst_n) begin
-        for(int i=0; i<DEPTH; i++) memory[i] <= '0;
+        for(int i=0; i<DEPTH; i++) memory[i] <= '0; // can reset because no inference of BRAM
         level <= 0;
       end else begin
         if(s_axis_tready && s_axis_tvalid) begin      // if we inputting
           if(m_axis_tready && m_axis_tvalid) begin  // and outputiing
-            for(int i=0; i<DEPTH; i++) memory[i] <= memory[i+1];
-            memory[level-1] <= s_axis_tdata;
+            for(int i=0; i<DEPTH-1; i++) memory[i] <= memory[i+1];
+            memory[level[LOG_D-1:0]-1] <= s_axis_tdata;
           end else begin                      // and not outputting
-            memory[level] <= s_axis_tdata;
+            memory[level[LOG_D-1:0]] <= s_axis_tdata;
             level <= level + 1;
           end
         end else if(m_axis_tready && m_axis_tvalid) begin //only output
-          for(int i=0; i<DEPTH; i++) memory[i] <= memory[i+1];
+          for(int i=0; i<DEPTH-1; i++) memory[i] <= memory[i+1];
           level <= level - 1;
           memory[DEPTH-1] <= '0;
         end

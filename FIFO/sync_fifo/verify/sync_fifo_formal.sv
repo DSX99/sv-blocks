@@ -1,6 +1,7 @@
 module sync_fifo_formal #(
   parameter W = 32,
-  parameter DEPTH = 8
+  parameter DEPTH = 8,
+  parameter TYPE = "CIRCULAR"
 )(
   input logic clk,
   input logic rst_n,
@@ -13,8 +14,7 @@ module sync_fifo_formal #(
   input logic full,
   input logic empty
 );
-
-  localparam TOTAL_DEPTH = DEPTH + 1;
+  localparam TOTAL_DEPTH = (TYPE == "CIRCULAR") ? (DEPTH + 1) : (TYPE == "LINEAR-SHIFT") ? DEPTH : 0;
 
   logic f_past_valid = 1'b0;
   logic was_full = 0, was_empty = 0;
@@ -173,7 +173,8 @@ module sync_fifo_formal_top #(
 
   sync_fifo_formal #(
     .W     (W),
-    .DEPTH (DEPTH)
+    .DEPTH (DEPTH),
+    .TYPE  (TYPE)
   ) u_formal (
     .*
   );

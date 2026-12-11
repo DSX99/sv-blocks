@@ -1,6 +1,4 @@
 # cocotb tb to test syncfifo, notice that sync_fifo_model uses self.depth as depth + 1, as working model is depth + 1 
-
-from http.client import SWITCHING_PROTOCOLS
 import cocotb
 from cocotb.triggers import Timer, RisingEdge, FallingEdge, ReadOnly, NextTimeStep
 from cocotb.clock import Clock
@@ -18,7 +16,7 @@ class sync_fifo_model():
     if(depth == 0):
       raise IndexError("0 Depth of FIFO")
     #NOTE change this for other modules
-    self.depth = depth+1 
+    self.depth = depth 
     self.level = 0
     self.fifo = [0 for i in range(depth+1)]
 
@@ -50,14 +48,20 @@ async def random_data_AXIS(dut):
   Sending random data over AXI-Stream to test backpressure and check alignement with protocol  
   """
   #NOTE depth here is static
-  fifo = sync_fifo_model(depth = 8)
+  fifo_type = str(dut.TYPE.value)
+  fifo_type = int(fifo_type, 2).to_bytes(len(fifo_type) // 8, 'big').decode()
+  if(type == "CIRCULAR"):
+    fifo = sync_fifo_model(depth = int(dut.DEPTH.value) + 1)
+  elif(type == "LINEAR-SHIFT"):
+    fifo = sync_fifo_model(depth = int(dut.DEPTH.value))
+  else:
+    assert False
   cocotb.start_soon(Clock(dut.clk, 1, unit="ns").start())
   
   dut.rst_n.value = 0
   dut.s_axis_tvalid.value = 0
   dut.s_axis_tdata.value = 0
   dut.m_axis_tready.value = 0
-  dut.rst_n.value = 0
   await RisingEdge(dut.clk)
   await RisingEdge(dut.clk)
   dut.rst_n.value = 1
@@ -97,8 +101,7 @@ async def random_data_AXIS(dut):
       if(valid_out == 1):
         assert fifo.is_empty() == 0
         dut.m_axis_tready.value = 1
-        got = dut.m_axis_tdata.value
-        assert got == fifo.read()
+        assert got_data == fifo.read()
     
     elif test == 2: #write and read
 
@@ -162,4 +165,4 @@ def run_sim(fifo_type: str = "CIRCULAR", width: int = 8, depth: int = 8, waves: 
 if __name__ == "__main__":
   enable_waves = os.getenv("WAVES", "0") == "1"
   # for arch in ("CIRCULAR", "LINEAR-SHIFT"):
-  run_sim(fifo_type="CIRCULAR", width=8, depth=8, waves=enable_waves)
+  run_sim(fifo_type="LINEAR-SHIFT", width=8, depth=8, waves=enable_waves)
