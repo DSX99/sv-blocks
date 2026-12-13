@@ -1,3 +1,5 @@
+.SILENT:
+
 top_module := $(notdir $(CURDIR))
 ARGS ?=
 

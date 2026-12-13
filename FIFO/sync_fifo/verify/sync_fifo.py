@@ -50,9 +50,9 @@ async def random_data_AXIS(dut):
   #NOTE depth here is static
   fifo_type = str(dut.TYPE.value)
   fifo_type = int(fifo_type, 2).to_bytes(len(fifo_type) // 8, 'big').decode()
-  if(type == "CIRCULAR"):
+  if(fifo_type == "CIRCULAR"):
     fifo = sync_fifo_model(depth = int(dut.DEPTH.value) + 1)
-  elif(type == "LINEAR-SHIFT"):
+  elif(fifo_type == "LINEAR-SHIFT"):
     fifo = sync_fifo_model(depth = int(dut.DEPTH.value))
   else:
     assert False
@@ -164,5 +164,5 @@ def run_sim(fifo_type: str = "CIRCULAR", width: int = 8, depth: int = 8, waves: 
 
 if __name__ == "__main__":
   enable_waves = os.getenv("WAVES", "0") == "1"
-  # for arch in ("CIRCULAR", "LINEAR-SHIFT"):
-  run_sim(fifo_type="LINEAR-SHIFT", width=8, depth=8, waves=enable_waves)
+  for arch in ("CIRCULAR", "LINEAR-SHIFT"):
+    run_sim(fifo_type=arch, width=8, depth=8, waves=enable_waves)

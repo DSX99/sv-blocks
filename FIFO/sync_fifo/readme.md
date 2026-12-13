@@ -23,6 +23,8 @@ RAMB36E1 only           |     1
 at 100MHz (10ns) synthesized in out_of_context without pnr
 WNS(ns)                 | 5.474
 
+Power use               | 0.088 at Medium confidence level
+
 
 For 32bit data width and 1024 FIFO depth LINEAR-SHIFT
 
@@ -33,6 +35,8 @@ RAMB36E1 only           |     0
 
 at 100MHz (10ns) synthesized in out_of_context without pnr
 WNS(ns)                 | 4.898
+
+Power use               | 0.480 at Medium confidence level
 
 
 For 32bit data width and 8 FIFO depth CIRCULAR
@@ -47,6 +51,8 @@ RAMB36E1 only           |     0
 at 100MHz (10ns) synthesized in out_of_context without pnr
 WNS(ns)                 | 6.548
 
+Power use               | 0.085 at Medium confidence level
+
 
 For 32bit data width and 8 FIFO depth LINEAR-SHIFT
 
@@ -58,9 +64,13 @@ RAMB36E1 only           |     0
 at 100MHz (10ns) synthesized in out_of_context without pnr
 WNS(ns)                 | 7.347
 
+Power use               | 0.088 at Medium confidence level
+
 
 ### Notes
 
 I wanted to test different architectures, circular and linear-shift. I hope the latter will require less LUTs than former due to only one MUX. It should work only for small sizes, as for bigger sizes inferred BRAM will cover all needs. Also linear-shift should take more dynamic power, but this requires power consumption estimation which is not currently done. Later here the section with comparison of two archs will appear.
 
-Turns out in LUTs when they transform to LUTRAM they still more effetive than direct registers. Possibly the no reset of memory will allow to also infer LUTRAM in LINEAR-SHIFT, which will allow it to win few more LUTs. 
+Turns out in LUTs when they transform to LUTRAM they still more effetive than direct registers. Possibly the no reset of memory will allow to also infer LUTRAM in LINEAR-SHIFT, which will allow it to win few more LUTs.
+
+Also quite expectedly power usage is over the roof on big sizes of LINEAR-SHIFT. Maybe SAIF will give more accurate data, as I suspected that even in lower sizes LINEAR-SHIFT will take more power than CIRCULAR. 
